@@ -16,15 +16,39 @@
 
 ## 동작 방식
 
-세 명령이 순서대로 이어진다. 각 단계의 결과는 `.troubleshoot/cases/`의 노트 1개에 계속 쌓인다.
+세 명령이 순서대로 이어진다. 각 단계의 결과는 `.troubleshoot/cases/`의 노트 1개에 계속 쌓인다. 노란색 노드(👉)가 **사용자 입력이 필요한 지점**이다.
 
 ```mermaid
 flowchart LR
-    A([에러 발생]) --> B["<b>/case</b><br/>분석·노트 생성"]
-    B --> C["<b>/probe</b><br/>가설 검증<br/>(y/n)"]
-    C --> D["<b>/case-close</b><br/>문서·이슈 초안"]
+    A(["👉 /case 실행"]) --> B["<b>/case</b><br/>분석·노트 생성<br/>입력 없음"]
+    B --> C["<b>/probe</b><br/>가설 검증<br/>👉 가설마다 선택"]
+    C --> D["<b>/case-close</b><br/>문서·이슈 초안<br/>👉 선택 2번"]
     D -.선택.-> E[(GitHub 이슈·PR)]
+    classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
+    class A,C,D user
 ```
+
+각 명령은 시작할 때 "무엇을 할지, 사용자가 할 일이 있는지", 끝날 때 "무엇을 했는지, 다음에 할 일"을 안내한다.
+
+```text
+▶ [1/3] /case 시작: 에러를 트러블슈팅 노트로 정리해요
+  순서: 에러 확보 → 환경 수집 → 의심 구간 분석 → 공식 문서 조회 → 노트 저장
+  👉 사용자 입력: 없음
+  · 환경 수집 중…
+✔ [1/3] /case 완료: 트러블슈팅 노트를 저장했어요
+  👉 다음: /probe 로 가설을 검증하세요
+```
+
+### 사용자가 하는 일
+
+| 시점 | 입력 | 방식 |
+|---|---|---|
+| `/case` 시작 | 에러 붙여넣기 (비우면 직전 실패 사용) | 글자 입력 |
+| `/case` 끝 | `.gitignore`에 `.troubleshoot/` 추가 여부 (필요할 때만) | 선택지 클릭 |
+| `/probe` | 가설마다 `진행` / `건너뛰기` | 선택지 클릭 |
+| `/case-close` ① | 원인 확정 여부 + 해결 방법 (한 화면) | 선택지 클릭, 직접 입력 가능 |
+| `/case-close` ② | 문서 저장 + GitHub 올리기 여부 | 선택지 클릭 |
+| GitHub 쓰기 직전 | 실행할 `gh` 명령 확인 | 확인창 |
 
 ### 1단계. `/case`: 에러를 노트로 정리
 
@@ -46,14 +70,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["가설 제안<br/>(3줄)"] --> B{"y / n"}
-    B -- y --> C["실행<br/>pdb 또는 로그 삽입"]
-    B -- n --> A2[다음 가설]
+    A["가설 제안<br/>(3줄)"] --> B{"👉 진행 /<br/>건너뛰기"}
+    B -- 진행 --> C["실행<br/>pdb 또는 로그 삽입"]
+    B -- 건너뛰기 --> A2[다음 가설]
     C --> D["자동 원복<br/>+ clean 확인"]
     D --> E["판정 기록<br/>지지 · 반박 · 불충분"]
+    classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
+    class B user
 ```
 
-- 승인(`y`) 없이는 코드 수정과 실행을 하지 않음
+- 승인(`진행`) 없이는 코드 수정과 실행을 하지 않음
 - 가능하면 코드를 고치지 않는 방법(`pdb` 사후 분석, 조건 중단점)을 먼저 사용
 - 로그 삽입이 필요하면 `scripts/probe.js`로만 삽입. 원본 백업, 줄마다 `casebook-probe` 표시, 실행 직후 원복
 - 판정은 실행 출력에 나온 값만 근거로 사용. `지지`여도 원인 확정이 아님
@@ -62,25 +88,27 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A{"원인 확정?<br/>(y/n)"} --> B["트러블슈팅 문서<br/>docs/troubleshooting/"]
-    B --> C["이슈·PR 초안<br/>(터미널 표시)"]
-    C --> D{"GitHub에<br/>올릴까요?"}
-    D -- 예 --> E["gh issue/pr create<br/>(실행 전 확인)"]
-    D -- 아니오 --> F[노트 closed]
-    E --> F
+    A{"👉 ① 원인 확정 +<br/>해결 방법"} --> B["문서·이슈 초안<br/>터미널에 표시"]
+    B --> C{"👉 ② 저장 +<br/>GitHub 올리기"}
+    C -- 올리기 --> D["gh issue/pr create<br/>👉 실행 전 확인"]
+    C -- 문서만 --> E[노트 closed]
+    D --> E
+    classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
+    class A,C,D user
 ```
 
-- 원인 확정은 사용자의 `y`로만 기록
+- 원인 확정은 사용자가 `확정`을 고른 경우에만 기록
+- 문서와 초안은 **저장 전에** 터미널에 먼저 보여 줌. 그걸 보고 ②에서 저장·올리기를 선택
 - 문서에는 확인된 사실만 기록. 모르는 항목은 "확인 못 함"
 - GitHub 등록은 `gh`가 있고 로그인된 경우에만 가능. 병합·닫기·삭제는 하지 않음
 
 ### 명령 요약
 
-| 단계 | 명령 | 입력 | 결과물 |
-|:---:|---|---|---|
-| 1 | `/case [에러]` | 에러 붙여넣기 (비우면 직전 실패) | `.troubleshoot/cases/날짜-에러.md` |
-| 2 | `/probe [번호]` | `y` 또는 `n` | 노트의 검증 기록·판정 |
-| 3 | `/case-close` | 원인 확정, 저장 위치, GitHub 등록 여부 | `docs/troubleshooting/날짜-에러.md`, 이슈·PR |
+| 단계 | 명령 | 결과물 |
+|:---:|---|---|
+| 1 | `/case [에러]` | `.troubleshoot/cases/날짜-에러.md` |
+| 2 | `/probe [번호]` | 노트의 검증 기록·판정 |
+| 3 | `/case-close` | `docs/troubleshooting/날짜-에러.md`, 이슈·PR |
 
 판정 값: `지지`, `반박`, `불충분`. 노트에는 비밀 값 마스킹을 거친 내용만 저장한다.
 
@@ -107,9 +135,10 @@ flowchart LR
 
 ```text
 > /probe
+▶ [2/3] /probe 시작: 가설 1개를 하나씩 실행으로 확인해요
 [가설 1] avg()에 빈 리스트가 들어와요
 확인: buggy_demo.py:8 - 사후 분석으로 xs, total 값 보기 -> `python examples/buggy_demo.py`
-진행할까요? (y/n)  y
+진행할까요?  [진행] / 건너뛰기   -> 진행
 
 [가설 1] 판정: 지지
 근거: xs = [], total = 0
@@ -145,7 +174,7 @@ flowchart LR
 
 ## 안전 장치
 
-- 사용자의 `y`가 없으면 코드 수정과 실행을 하지 않음
+- 사용자의 승인(`진행` 선택)이 없으면 코드 수정과 실행을 하지 않음
 - 임시 줄은 `scripts/probe.js`로만 삽입. 원본 백업, 삽입 줄마다 `casebook-probe` 표시, 원복 후 재확인
 - 저장 전 토큰·비밀번호·이메일을 `***`로 마스킹
 - `gh` 쓰기 명령은 실행 전 표시와 확인. 병합·삭제·닫기, `gh auth token`, 쓰기 `gh api`는 차단

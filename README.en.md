@@ -16,15 +16,39 @@ Built from skills, agents, hooks and scripts.
 
 ## How it works
 
-Three commands run in order. Each step adds its result to one note under `.troubleshoot/cases/`.
+Three commands run in order. Each step adds its result to one note under `.troubleshoot/cases/`. Yellow nodes (👉) mark **where you have to give input**.
 
 ```mermaid
 flowchart LR
-    A([Error]) --> B["<b>/case</b><br/>analyze, create note"]
-    B --> C["<b>/probe</b><br/>check hypotheses<br/>(y/n)"]
-    C --> D["<b>/case-close</b><br/>doc, issue draft"]
+    A(["👉 run /case"]) --> B["<b>/case</b><br/>analyze, create note<br/>no input"]
+    B --> C["<b>/probe</b><br/>check hypotheses<br/>👉 choose per hypothesis"]
+    C --> D["<b>/case-close</b><br/>doc, issue draft<br/>👉 2 choices"]
     D -.optional.-> E[(GitHub issue/PR)]
+    classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
+    class A,C,D user
 ```
+
+Each command announces what it will do and whether you have to act when it starts, and what it did and what comes next when it ends.
+
+```text
+▶ [1/3] /case start: turning the error into a troubleshooting note
+  Steps: get error → collect environment → rank suspects → fetch official docs → save note
+  👉 Your input: none
+  · collecting environment…
+✔ [1/3] /case done: troubleshooting note saved
+  👉 Next: run /probe to check the hypotheses
+```
+
+### What you do
+
+| When | Input | How |
+|---|---|---|
+| Start of `/case` | Paste the error (empty uses the last failure) | Typing |
+| End of `/case` | Add `.troubleshoot/` to `.gitignore` (only when needed) | Click a choice |
+| `/probe` | `Proceed` / `Skip` for each hypothesis | Click a choice |
+| `/case-close` ① | Confirm the cause + the fix (one screen) | Click a choice, free text allowed |
+| `/case-close` ② | Save the doc + whether to upload to GitHub | Click a choice |
+| Right before a GitHub write | Confirm the `gh` command to run | Confirmation prompt |
 
 ### Step 1. `/case`: turn the error into a note
 
@@ -46,14 +70,16 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["Propose a check<br/>(3 lines)"] --> B{"y / n"}
-    B -- y --> C["Run<br/>pdb or log line"]
-    B -- n --> A2[Next hypothesis]
+    A["Propose a check<br/>(3 lines)"] --> B{"👉 Proceed /<br/>Skip"}
+    B -- Proceed --> C["Run<br/>pdb or log line"]
+    B -- Skip --> A2[Next hypothesis]
     C --> D["Auto-restore<br/>+ verify clean"]
     D --> E["Record verdict<br/>supported · refuted · inconclusive"]
+    classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
+    class B user
 ```
 
-- No code is changed or run without `y`
+- No code is changed or run without `Proceed`
 - Prefers methods that leave code untouched (`pdb` post-mortem, conditional breakpoints)
 - When a log line is needed, only `scripts/probe.js` inserts it: original backed up, every line marked `casebook-probe`, restored right after the run
 - The verdict rests on values in the run output only. `supported` is not a confirmed cause
@@ -62,25 +88,27 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A{"Confirm cause?<br/>(y/n)"} --> B["Troubleshooting doc<br/>docs/troubleshooting/"]
-    B --> C["Issue/PR draft<br/>(shown in terminal)"]
-    C --> D{"Upload to<br/>GitHub?"}
-    D -- yes --> E["gh issue/pr create<br/>(confirmed before run)"]
-    D -- no --> F[Note closed]
-    E --> F
+    A{"👉 ① Confirm cause +<br/>the fix"} --> B["Doc and issue draft<br/>shown in terminal"]
+    B --> C{"👉 ② Save +<br/>upload to GitHub"}
+    C -- upload --> D["gh issue/pr create<br/>👉 confirm before run"]
+    C -- doc only --> E[Note closed]
+    D --> E
+    classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
+    class A,C,D user
 ```
 
-- The cause is recorded as confirmed only after your `y`
+- The cause is recorded as confirmed only when you pick `Confirm`
+- The doc and draft are shown **before** anything is saved. You choose to save or upload in ② after reading them
 - The doc contains verified facts only. Unknown items say "not checked"
 - Uploading needs `gh` installed and signed in. Merge, close and delete are never performed
 
 ### Command summary
 
-| Step | Command | Input | Output |
-|:---:|---|---|---|
-| 1 | `/case [error]` | Paste the error (empty uses the last failure) | `.troubleshoot/cases/date-error.md` |
-| 2 | `/probe [n]` | `y` or `n` | Check record and verdict in the note |
-| 3 | `/case-close` | Confirm cause, save location, whether to upload | `docs/troubleshooting/date-error.md`, issue/PR |
+| Step | Command | Output |
+|:---:|---|---|
+| 1 | `/case [error]` | `.troubleshoot/cases/date-error.md` |
+| 2 | `/probe [n]` | Check record and verdict in the note |
+| 3 | `/case-close` | `docs/troubleshooting/date-error.md`, issue/PR |
 
 Verdicts: `supported`, `refuted`, `inconclusive`. Only secret-masked content is saved to the note.
 
@@ -107,9 +135,10 @@ Next: /probe
 
 ```text
 > /probe
+▶ [2/3] /probe start: checking 1 hypothesis by running it
 [Hypothesis 1] avg() gets an empty list
 Check: buggy_demo.py:8 - inspect xs and total post-mortem -> `python examples/buggy_demo.py`
-Proceed? (y/n)  y
+Proceed?  [Proceed] / Skip   -> Proceed
 
 [Hypothesis 1] Verdict: supported
 Evidence: xs = [], total = 0
@@ -145,7 +174,7 @@ Without `gh`, or when not signed in, the upload step is skipped and only drafts 
 
 ## Safety
 
-- No code is changed or run without your `y`
+- No code is changed or run without your approval (the `Proceed` choice)
 - Probe lines are inserted only by `scripts/probe.js`: the original is backed up, every inserted line carries a `casebook-probe` mark, and the restore is verified afterwards
 - Tokens, passwords and emails are masked as `***` before saving
 - `gh` write commands are shown and confirmed before running. Merge, delete, close, `gh auth token` and writing `gh api` calls are blocked
