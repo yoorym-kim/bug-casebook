@@ -23,11 +23,11 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "mcp__.*github.*",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-github-write.js\""
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-gh.js\""
           }
         ]
       }
