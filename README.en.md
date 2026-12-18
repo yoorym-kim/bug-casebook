@@ -14,20 +14,75 @@ Built from skills, agents, hooks and scripts.
 
 > **Java support is in development.** Python is verified by running it.
 
-## Workflow
+## How it works
 
-```
-error → /case → /probe → /case-close
+Three commands run in order. Each step adds its result to one note under `.troubleshoot/cases/`.
+
+```mermaid
+flowchart LR
+    A([Error]) --> B["<b>/case</b><br/>analyze, create note"]
+    B --> C["<b>/probe</b><br/>check hypotheses<br/>(y/n)"]
+    C --> D["<b>/case-close</b><br/>doc, issue draft"]
+    D -.optional.-> E[(GitHub issue/PR)]
 ```
 
-| Step | Command | What it does | Your input |
+### Step 1. `/case`: turn the error into a note
+
+```mermaid
+flowchart LR
+    A[Error text] --> B[Collect environment<br/>versions, git, logs]
+    B --> C{{suspect-ranker<br/>rank suspects}}
+    C --> D{{doc-scout<br/>official-docs excerpt}}
+    D --> E[Mask secrets]
+    E --> F[(Troubleshooting note)]
+```
+
+- If no error text is given, the output of the last failed command is used
+- `suspect-ranker`: reads the error and code, ranks hypotheses with evidence (`file:line`). Read-only
+- `doc-scout`: runs only when the error involves a third-party library. Adds the official-docs link and version. Read-only
+- Only secret-masked content is saved to the note
+
+### Step 2. `/probe`: check a hypothesis by running it
+
+```mermaid
+flowchart LR
+    A["Propose a check<br/>(3 lines)"] --> B{"y / n"}
+    B -- y --> C["Run<br/>pdb or log line"]
+    B -- n --> A2[Next hypothesis]
+    C --> D["Auto-restore<br/>+ verify clean"]
+    D --> E["Record verdict<br/>supported · refuted · inconclusive"]
+```
+
+- No code is changed or run without `y`
+- Prefers methods that leave code untouched (`pdb` post-mortem, conditional breakpoints)
+- When a log line is needed, only `scripts/probe.js` inserts it: original backed up, every line marked `casebook-probe`, restored right after the run
+- The verdict rests on values in the run output only. `supported` is not a confirmed cause
+
+### Step 3. `/case-close`: record and share
+
+```mermaid
+flowchart LR
+    A{"Confirm cause?<br/>(y/n)"} --> B["Troubleshooting doc<br/>docs/troubleshooting/"]
+    B --> C["Issue/PR draft<br/>(shown in terminal)"]
+    C --> D{"Upload to<br/>GitHub?"}
+    D -- yes --> E["gh issue/pr create<br/>(confirmed before run)"]
+    D -- no --> F[Note closed]
+    E --> F
+```
+
+- The cause is recorded as confirmed only after your `y`
+- The doc contains verified facts only. Unknown items say "not checked"
+- Uploading needs `gh` installed and signed in. Merge, close and delete are never performed
+
+### Command summary
+
+| Step | Command | Input | Output |
 |:---:|---|---|---|
-| 1 | `/case [error]` | Collects the error and environment, ranks suspect locations, summarizes the official docs of the library involved, saves a note | Paste the error, or leave empty to use the last failure |
-| 2 | `/probe [n]` | Proposes one check per hypothesis: "check this value at this line? (y/n)", runs it, restores the code, records a verdict | `y` or `n` |
-| 3 | `/case-close` | Asks to confirm the cause, writes a troubleshooting doc and an issue or PR draft, uploads with `gh` after approval (optional) | Confirm the cause, approve what goes to GitHub |
+| 1 | `/case [error]` | Paste the error (empty uses the last failure) | `.troubleshoot/cases/date-error.md` |
+| 2 | `/probe [n]` | `y` or `n` | Check record and verdict in the note |
+| 3 | `/case-close` | Confirm cause, save location, whether to upload | `docs/troubleshooting/date-error.md`, issue/PR |
 
-- Verdict: `supported`, `refuted` or `inconclusive`, based only on values that appeared in the run output
-- Only secret-masked content is saved to a note
+Verdicts: `supported`, `refuted`, `inconclusive`. Only secret-masked content is saved to the note.
 
 ## Automatic helpers
 
