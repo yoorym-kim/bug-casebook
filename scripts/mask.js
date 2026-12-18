@@ -11,7 +11,7 @@ const RULES = [
   [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, "***JWT***"],
   [/(Bearer\s+)[A-Za-z0-9._~+\/-]{12,}=*/gi, "$1***"],
   [/(:\/\/[^\s:\/@]+:)[^\s@\/]+(@)/g, "$1***$2"],
-  [/((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|authorization)["']?\s*[:=]\s*["']?)[^\s"',;&]{4,}/gi, "$1***"],
+  [/((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|authorization)["']?\s*[:=]\s*["']?)(?!bearer\b)[^\s"',;&]{4,}/gi, "$1***"],
   [/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "***EMAIL***"],
 ];
 
@@ -20,6 +20,8 @@ function mask(text) {
   let out = text;
   for (const [re, rep] of RULES) {
     out = out.replace(re, (...args) => {
+      // 앞 규칙이 이미 가린 값("***")은 다시 세거나 바꾸지 않는다.
+      if (args[0].includes("***")) return args[0];
       count += 1;
       return typeof rep === "string" ? rep.replace(/\$(\d)/g, (_, i) => args[Number(i)] ?? "") : rep;
     });
