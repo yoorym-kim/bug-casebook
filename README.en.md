@@ -103,6 +103,28 @@ flowchart LR
 - The doc contains verified facts only. Unknown items say "not checked"
 - Uploading needs `gh` installed and signed in. Merge, close and delete are never performed
 
+### Doc and issue template, title convention
+
+The troubleshooting doc (`docs/troubleshooting/date-error.md`) and the issue body use the same template.
+
+```text
+# 🛠 트러블슈팅 기록 (Troubleshooting record)
+## 📌 제목 (Title)            [Bug] ...
+## 🧩 문제 상황 (Problem)       situation · when · path example · error message
+## 🔍 원인 분석 (Cause)         confirmed or not, with evidence
+## ✅ 해결 방법 (Fix)
+## 🧪 적용 결과 (Result)        result of rerunning
+## 🧠 회고 / 인사이트 (Notes)   only what you said
+## 📌 추가 참고 링크 (Links)    official-docs link
+```
+
+The section headings stay in Korean. The title format is `[Bug] <one sentence: in which environment or task, what happened>`.
+
+- `[Bug] 쿠키인증 방식의 SSE가 크로스도메인 환경에서 쿠키를 꺼내오지 못함`
+- `[Bug] DTO builder 분리하는 리팩토링 후, 순환 참조(circular dependency) 에러 발생`
+
+End with the symptom and no period. Key terms may carry the English in parentheses, and the cause is not asserted before it is confirmed. At most 70 characters including the prefix.
+
 ### Command summary
 
 | Step | Command | Output |
