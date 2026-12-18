@@ -48,4 +48,4 @@ node probe.js restore --root <루트>
 - **Maven**: `mvn -q compile` 로 `target/classes` 를 만든 뒤 `-classpath target/classes` 에 준다(확인함). 의존 라이브러리가 있으면 `mvn dependency:build-classpath -Dmdep.outputFile=cp.txt` 로 얻은 경로를 `-classpath` 에 붙여야 할 것이다(**검증 못 함**).
 - **Gradle**: `gradle classes` 후 `build/classes/java/main` 을 `-classpath` 에 주는 방식이 될 것이다(**검증 못 함**). 디버그 정보(`-g`)가 켜져 있는지 빌드 설정에서 확인한다.
 - 출력 형식이 JDK 버전마다 달라서, 값을 읽을 때 출력 원문을 트러블슈팅 노트에 그대로 남긴다.
-- 동작이 기대와 다르면 추측해서 판정하지 말고 `불충분`으로 기록한다.
+- 동작이 기대와 다르면 추측해서 판정하지 말고 `판단 불가`으로 기록한다.
