@@ -41,6 +41,8 @@ Each command announces what it will do and whether you have to act when it start
 
 ### What you do
 
+Every choice prompt carries the target (hypothesis, `file:line`, values, save path, issue title) and what each choice does inside the prompt itself. Output printed before a prompt can be hidden by the choice window, so the prompt alone is enough to decide.
+
 | When | Input | How |
 |---|---|---|
 | Start of `/case` | Paste the error (empty uses the last failure) | Typing |
