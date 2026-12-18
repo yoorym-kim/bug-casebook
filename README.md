@@ -11,7 +11,7 @@
 - 🔎 **용의자**, 가설마다 근거가 되는 `파일:줄`이나 로그 문장을 붙여 순위로 정리해요. 확인하기 전에는 "원인"이라고 부르지 않아요.
 - 📖 **공식 문서**, 에러에 나온 라이브러리의 공식 문서를 찾아 링크와 버전을 붙여 요약해 줘요.
 
-[Claude Code](https://claude.com/claude-code) 플러그인이에요. 스킬, 에이전트, 훅, MCP 서버로 이뤄져 있어요.
+[Claude Code](https://claude.com/claude-code) 플러그인이에요. 스킬, 에이전트, 훅, 스크립트로 이뤄져 있어요.
 
 > **Java 지원은 아직 개발 중이에요.** Python은 직접 돌려 확인했어요.
 
@@ -75,15 +75,15 @@
 
 새 세션을 열고, 명령이 실패한 뒤에 `/case`를 써 보세요.
 
-### GitHub 토큰 (이슈·PR을 올릴 때만)
+### GitHub 연동 (이슈·PR을 올릴 때만, 선택)
 
-`/case`와 `/probe`는 토큰 없이 써요.
+`/case`와 `/probe`, 그리고 `/case-close`의 문서 작성은 GitHub 설정 없이 써요. 이슈·PR을 GitHub에 올리고 싶을 때만 아래를 해 주세요. 이 플러그인은 GitHub MCP를 직접 들고 있지 않아서, 토큰이 없어도 설치 때 연결 오류가 나지 않아요.
 
-1. GitHub → Settings → Developer settings → Fine-grained personal access tokens에서 만들어요.
-2. 대상 저장소만 고르고, Pull requests·Issues는 읽기/쓰기, Contents·Metadata는 읽기만 줘요.
+1. 공식 `github` 플러그인을 설치해요: `/plugin install github@claude-plugins-official`
+2. GitHub → Settings → Developer settings → Fine-grained personal access tokens에서 토큰을 만들어요. 대상 저장소만 고르고, Pull requests·Issues는 읽기/쓰기, Contents·Metadata는 읽기만 줘요.
 3. 환경 변수 `GITHUB_PERSONAL_ACCESS_TOKEN`에 넣고 Claude Code를 다시 시작해요.
 
-공식 `github` 플러그인이 같이 설치돼 있으면 같은 서버가 두 번 보일 수 있어요. 하나만 쓰세요.
+설치되면 이 플러그인의 쓰기 확인 hook이 그 GitHub 도구에도 적용돼요. 쓰기는 매번 확인하고, 병합·삭제·닫기는 막아요.
 
 ## 지원 언어
 
@@ -110,7 +110,6 @@
 | `agents/doc-scout.md` | 라이브러리의 공식 문서를 찾아 요약 (읽기 전용) |
 | `hooks/` | 반복 실패 감지, 남은 임시 줄 검사, GitHub 쓰기 가드 |
 | `scripts/probe.js`, `scripts/mask.js` | 임시 줄 삽입·복원, 비밀 값 가리기 |
-| `.mcp.json` | GitHub MCP 서버 |
 
 선택: `.troubleshoot/profile.md`에 재현 명령과 로그 위치를 적어 두면 명령들이 읽어요.
 

@@ -11,7 +11,7 @@ So a small casebook now lives in your terminal. Every error becomes one case fil
 - 🔎 **Suspects**, ranked guesses with the exact `file:line` or log line behind each one. Nothing is called a "cause" until you confirm it.
 - 📖 **Official docs**, pulled for the library named in the error and summarized with a link and a version.
 
-It is a [Claude Code](https://claude.com/claude-code) plugin made of skills, agents, hooks and an MCP server.
+It is a [Claude Code](https://claude.com/claude-code) plugin made of skills, agents, hooks and scripts.
 
 > **Java support is still in development.** Python is tested.
 
@@ -75,15 +75,15 @@ Requires [Claude Code](https://claude.com/claude-code) and [Node.js](https://nod
 
 Open a new session, then try `/case` after a failing command.
 
-### GitHub token (only for uploading issues and PRs)
+### GitHub (optional, only for uploading issues and PRs)
 
-`/case` and `/probe` work without it.
+`/case`, `/probe` and the doc writing in `/case-close` need no GitHub setup. Do the steps below only if you want to upload issues or PRs. This plugin does not bundle a GitHub MCP server, so a missing token causes no connection error at install time.
 
-1. GitHub → Settings → Developer settings → Fine-grained personal access tokens → create one.
-2. Pick only the target repository. Pull requests and Issues: read and write. Contents and Metadata: read.
+1. Install the official `github` plugin: `/plugin install github@claude-plugins-official`
+2. GitHub → Settings → Developer settings → Fine-grained personal access tokens → create one. Pick only the target repository. Pull requests and Issues: read and write. Contents and Metadata: read.
 3. Put it in the environment variable `GITHUB_PERSONAL_ACCESS_TOKEN` and restart Claude Code.
 
-If the official `github` plugin is installed too, the same server may show up twice. Use only one.
+Once installed, this plugin's write-guard hook also covers those GitHub tools. Writes are confirmed one by one, and merge, delete and close are blocked.
 
 ## Languages
 
@@ -110,7 +110,6 @@ If the official `github` plugin is installed too, the same server may show up tw
 | `agents/doc-scout.md` | Finds the library's official docs and summarizes them (read-only) |
 | `hooks/` | Repeat-failure detection, leftover-probe check, GitHub write guard |
 | `scripts/probe.js`, `scripts/mask.js` | Insert and restore probe lines, mask secrets |
-| `.mcp.json` | GitHub MCP server |
 
 Optional: put the reproduce command and log locations in `.troubleshoot/profile.md` and the commands will read it.
 
