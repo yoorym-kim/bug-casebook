@@ -90,7 +90,7 @@ Once installed, this plugin's write-guard hook also covers those GitHub tools. W
 | Language | Status |
 |---|---|
 | Python | Works. Uses `pdb` (standard library) in batch mode |
-| Java | In development. `jdb` breakpoint and exception checks and log insertion are verified with JDK 21 on Windows, including packaged classes and threads. a simple Maven project (no dependencies) works too. Gradle is not tried yet |
+| Java | In development. `jdb` breakpoint and exception checks and log insertion are verified with JDK 21 on Windows, including packaged classes and threads. A simple Maven project (no dependencies) works too. Gradle is not tried yet |
 
 ## Safety
 
