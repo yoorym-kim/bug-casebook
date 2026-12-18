@@ -20,13 +20,30 @@ Three commands run in order. Each step adds its result to one note under `.troub
 
 ```mermaid
 flowchart LR
-    A(["👉 run /case"]) --> B["<b>/case</b><br/>analyze, create note<br/>no input"]
+    X(["Error occurs"]) --> Y{"Where did<br/>it run?"}
+    Y -- "Inside Claude Code<br/>(run by Claude, or a ! command)" --> A1["👉 /case<br/>uses the error automatically"]
+    Y -- "Editor or other terminal" --> A2["👉 /case + paste the error"]
+    A1 --> B["<b>/case</b><br/>analyze, create note<br/>no input"]
+    A2 --> B
     B --> C["<b>/probe</b><br/>check hypotheses<br/>👉 choose per hypothesis"]
     C --> D["<b>/case-close</b><br/>doc, issue draft<br/>👉 2 choices"]
     D -.optional.-> E[(GitHub issue/PR)]
     classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
-    class A,C,D user
+    class A1,A2,C,D user
 ```
+
+### How the error gets in
+
+| Where the error happened | What to do |
+|---|---|
+| A command failed inside Claude Code (run by Claude, or with `!` such as `! python app.py`) | Just type `/case`. The last failure is used automatically |
+| You ran it yourself in the editor's regular terminal or another terminal | Paste the whole error (with the traceback) after `/case`. Claude Code cannot see output from that terminal |
+
+- You do not enter the error location. `suspect-ranker` reads the stack trace (`file:line`) inside the error and opens that code to form hypotheses
+- Without a stack trace it searches the code for the error message
+- Code selected in the editor and breakpoints are not read
+- If the same error fails 3 times inside Claude Code, a hook suggests `/case`
+
 
 Each command announces what it will do and whether you have to act when it starts, and what it did and what comes next when it ends.
 

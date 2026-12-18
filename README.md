@@ -20,13 +20,30 @@
 
 ```mermaid
 flowchart LR
-    A(["👉 /case 실행"]) --> B["<b>/case</b><br/>분석·노트 생성<br/>입력 없음"]
+    X(["에러 발생"]) --> Y{"어디서<br/>실행했나"}
+    Y -- "Claude Code 안<br/>(Claude 실행 또는 ! 명령)" --> A1["👉 /case<br/>에러 자동 사용"]
+    Y -- "에디터·다른 터미널" --> A2["👉 /case + 에러 붙여넣기"]
+    A1 --> B["<b>/case</b><br/>분석·노트 생성<br/>입력 없음"]
+    A2 --> B
     B --> C["<b>/probe</b><br/>가설 검증<br/>👉 가설마다 선택"]
     C --> D["<b>/case-close</b><br/>문서·이슈 초안<br/>👉 선택 2번"]
     D -.선택.-> E[(GitHub 이슈·PR)]
     classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
-    class A,C,D user
+    class A1,A2,C,D user
 ```
+
+### 에러를 넘기는 방법
+
+| 에러가 난 곳 | 방법 |
+|---|---|
+| Claude Code 안에서 명령이 실패 (Claude가 실행했거나 `! python app.py`처럼 `!`로 실행) | `/case`만 입력. 직전 실패 출력을 자동 사용 |
+| 에디터의 일반 터미널·다른 터미널에서 직접 실행 | `/case` 뒤에 에러 전체(Traceback 포함)를 붙여넣기. Claude Code는 그 터미널의 출력을 볼 수 없음 |
+
+- 오류 지점을 따로 입력하지 않는다. 에러 안의 스택 트레이스(`파일:줄`)를 `suspect-ranker`가 읽고 해당 코드를 열어 가설로 정리
+- 스택 트레이스가 없으면 에러 문구로 코드를 검색
+- 에디터에서 선택한 코드나 중단점은 읽지 않음
+- 같은 에러가 Claude Code 안에서 3번 실패하면 hook이 `/case`를 제안
+
 
 각 명령은 시작할 때 "무엇을 할지, 사용자가 할 일이 있는지", 끝날 때 "무엇을 했는지, 다음에 할 일"을 안내한다.
 
