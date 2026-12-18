@@ -46,8 +46,8 @@ Each command announces what it will do and whether you have to act when it start
 | Start of `/case` | Paste the error (empty uses the last failure) | Typing |
 | End of `/case` | Add `.troubleshoot/` to `.gitignore` (only when needed) | Click a choice |
 | `/probe` | `Proceed` / `Skip` for each hypothesis | Click a choice |
-| `/case-close` ① | Confirm the cause + the fix (one screen) | Click a choice, free text allowed |
-| `/case-close` ② | Save the doc + whether to upload to GitHub | Click a choice |
+| `/case-close` ① | Confirm the cause + the fix (one screen). The fix is one of `Let Claude fix it` / `Fix planned` / `Unresolved` | Click a choice, free text allowed |
+| `/case-close` ② | Save the doc + whether to upload to GitHub (`Save doc + create issue` is the default recommendation) | Click a choice |
 | Right before a GitHub write | Confirm the `gh` command to run | Confirmation prompt |
 
 ### Step 1. `/case`: turn the error into a note
@@ -74,7 +74,7 @@ flowchart LR
     B -- Proceed --> C["Run<br/>pdb or log line"]
     B -- Skip --> A2[Next hypothesis]
     C --> D["Auto-restore<br/>+ verify clean"]
-    D --> E["Record verdict<br/>supported · refuted · inconclusive"]
+    D --> E["Record verdict<br/>matches · does not match · undetermined"]
     classDef user fill:#fff3bf,stroke:#f08c00,stroke-width:2px,color:#000
     class B user
 ```
@@ -82,7 +82,7 @@ flowchart LR
 - No code is changed or run without `Proceed`
 - Prefers methods that leave code untouched (`pdb` post-mortem, conditional breakpoints)
 - When a log line is needed, only `scripts/probe.js` inserts it: original backed up, every line marked `casebook-probe`, restored right after the run
-- The verdict rests on values in the run output only. `supported` is not a confirmed cause
+- The verdict rests on values in the run output only. `matches` only means the hypothesis fits the output, not that the cause is confirmed
 
 ### Step 3. `/case-close`: record and share
 
@@ -98,6 +98,7 @@ flowchart LR
 ```
 
 - The cause is recorded as confirmed only when you pick `Confirm`
+- With `Let Claude fix it`, only the lines cited as evidence for the confirmed hypothesis are changed, as small as possible. The `git diff` is shown, the reproduce command is rerun and its result recorded. Nothing is committed
 - The doc and draft are shown **before** anything is saved. You choose to save or upload in ② after reading them
 - The doc contains verified facts only. Unknown items say "not checked"
 - Uploading needs `gh` installed and signed in. Merge, close and delete are never performed
@@ -110,7 +111,7 @@ flowchart LR
 | 2 | `/probe [n]` | Check record and verdict in the note |
 | 3 | `/case-close` | `docs/troubleshooting/date-error.md`, issue/PR |
 
-Verdicts: `supported`, `refuted`, `inconclusive`. Only secret-masked content is saved to the note.
+Verdicts: `matches` (output agrees with the hypothesis), `does not match`, `undetermined` (the output alone cannot tell). Only secret-masked content is saved to the note.
 
 ## Automatic helpers
 
@@ -136,13 +137,20 @@ Next: /probe
 ```text
 > /probe
 ▶ [2/3] /probe start: checking 1 hypothesis by running it
-[Hypothesis 1] avg() gets an empty list
-Check: buggy_demo.py:8 - inspect xs and total post-mortem -> `python examples/buggy_demo.py`
-Proceed?  [Proceed] / Skip   -> Proceed
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔍 Hypothesis 1
+   avg() gets an empty list
 
-[Hypothesis 1] Verdict: supported
-Evidence: xs = [], total = 0
-Restored: done (clean)
+📍 Where        buggy_demo.py:8
+👀 Values       xs, total
+🛠 Method       pdb post-mortem (no code change)
+▶ Run          python examples/buggy_demo.py
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Check this hypothesis?  [Proceed] / Skip   -> Proceed
+
+✅ Hypothesis 1: matches
+   Evidence: xs = [], total = 0
+   Restored: done (clean)
 ```
 
 ## Install
