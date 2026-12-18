@@ -46,7 +46,7 @@
 트러블슈팅 노트: .troubleshoot/cases/2026-12-18-zerodivisionerror.md   (비밀 값 0곳 가림)
 가설 순위:
  1. avg()에 빈 리스트가 들어와요 - 근거: buggy_demo.py:12 에서 avg([]) 호출
-공식 문서: Python ZeroDivisionError - docs.python.org/3/library/exceptions.html
+공식 문서: 조회 안 함 (서드파티 라이브러리 없음)
 다음: /probe
 ```
 

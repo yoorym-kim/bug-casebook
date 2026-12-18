@@ -46,7 +46,7 @@ A session sketch for `examples/buggy_demo.py` (raises `ZeroDivisionError`). The 
 Troubleshooting note: .troubleshoot/cases/2026-12-18-zerodivisionerror.md   (0 secrets masked)
 Hypotheses:
  1. avg() gets an empty list - evidence: buggy_demo.py:12 calls avg([])
-Official docs: Python ZeroDivisionError - docs.python.org/3/library/exceptions.html
+Official docs: not fetched (no third-party library)
 Next: /probe
 ```
 
