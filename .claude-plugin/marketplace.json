@@ -1,6 +1,13 @@
 {
   "name": "bug-casebook",
-  "owner": { "name": "yoorym-kim" },
-  "description": "에러를 사건 파일로 모아 원인 추정, 중단점 검증, 공식 문서 발췌, 트러블슈팅 기록까지 이어 주는 장터",
-  "plugins": [{ "name": "bug-casebook", "source": "./" }]
+  "owner": {
+    "name": "yoorym-kim"
+  },
+  "description": "에러 트러블슈팅 도구 장터: 의심 구간 분석, 가설 검증, 공식 문서 발췌, 해결 기록",
+  "plugins": [
+    {
+      "name": "bug-casebook",
+      "source": "./"
+    }
+  ]
 }

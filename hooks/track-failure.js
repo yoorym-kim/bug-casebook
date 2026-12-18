@@ -1,4 +1,4 @@
-// 실패한 Bash 명령을 에러 문구로 묶어 세고, 같은 에러가 3번째일 때 한 번만 사건 파일 정리를 제안한다.
+// 실패한 Bash 명령을 에러 문구로 묶어 세고, 같은 에러가 3번째일 때 한 번만 트러블슈팅 노트 정리를 제안한다.
 // 아무것도 저장하지 않는다. 카운트만 <cwd>/.troubleshoot/state.json 에 둔다.
 const fs = require("fs");
 const path = require("path");
@@ -73,7 +73,7 @@ process.stdin.on("end", () => {
         hookSpecificOutput: {
           hookEventName: "PostToolUseFailure",
           additionalContext:
-            `[bug-casebook] 같은 에러가 ${e.count}번째 반복됐어요. 사용자에게 한 번만 "같은 에러가 ${e.count}번 반복됐어요. /case 로 사건 파일로 정리할까요?"라고 물어보세요. 사용자가 원하지 않으면 다시 묻지 마세요. 사용자 동의 없이 사건 파일을 만들지 마세요.`,
+            `[bug-casebook] 같은 에러가 ${e.count}번째 반복됐어요. 사용자에게 한 번만 "같은 에러가 ${e.count}번 반복됐어요. /case 로 트러블슈팅 노트로 정리할까요?"라고 물어보세요. 사용자가 원하지 않으면 다시 묻지 마세요. 사용자 동의 없이 트러블슈팅 노트를 만들지 마세요.`,
         },
       })
     );

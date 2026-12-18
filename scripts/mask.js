@@ -1,4 +1,4 @@
-// 사건 파일에 저장하기 전 비밀 값을 가린다.
+// 트러블슈팅 노트에 저장하기 전 비밀 값을 가린다.
 // 사용: node mask.js < 원문 > 마스킹된 글   (바꾼 개수는 stderr 에 "masked=N" 으로 출력)
 const RULES = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "***PRIVATE-KEY***"],
