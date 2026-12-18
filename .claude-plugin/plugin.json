@@ -1,6 +1,6 @@
 {
   "name": "bug-casebook",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "에러를 사건 파일 하나로 모아 원인 추정 순위, 중단점·로그 검증(승인 후 자동 원복), 라이브러리 공식 문서 발췌, 트러블슈팅 문서와 이슈·PR 초안까지 이어 줘요",
   "author": { "name": "yoorym-kim" },
   "license": "MIT",
