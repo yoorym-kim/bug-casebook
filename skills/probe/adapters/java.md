@@ -1,11 +1,12 @@
-# Java 어댑터 (개발 중 · 기본 흐름만 검증됨)
+# Java 어댑터 (개발 중 · Maven·Gradle 제외 검증됨)
 
-JDK 21(Eclipse Temurin 21.0.13, Windows)에서 단일 파일 예제로 아래 세 가지를 직접 돌려 확인했어요.
-- `jdb` 중단점에서 값 보기
-- `jdb`로 처리되지 않은 예외에서 값 보기
+JDK 21(Eclipse Temurin 21.0.13, Windows)에서 아래를 직접 돌려 확인했어요.
+- `jdb` 중단점에서 값 보기 (단일 파일, 패키지가 있는 클래스 `com.demo.Calc`)
+- `jdb`로 처리되지 않은 예외에서 값 보기 (메인 스레드, 워커 스레드)
 - `probe.js`로 로그 줄 삽입 → 컴파일·실행 → 복원 (복원 뒤 원본과 동일)
+- 직접 `javac -g -d <폴더>` 로 컴파일한 프로젝트
 
-**확인하지 못한 것**: Maven·Gradle 프로젝트, 패키지가 있는 클래스, 멀티 스레드 프로그램, JDK 21 외의 버전, macOS·Linux.
+**확인하지 못한 것**: Maven·Gradle 프로젝트, JDK 21 외의 버전, macOS·Linux.
 
 ## 전제 확인
 `jdb -version` 과 `javac -version` 을 먼저 실행한다. 없으면 "JDK가 없어서 Java 검증은 못 해요"라고 알리고 로그 삽입 방식만 제안한다. 설치 직후에는 새 터미널이 있어야 `PATH`에 잡힐 수 있다.
@@ -30,6 +31,10 @@ JDK 21(Eclipse Temurin 21.0.13, Windows)에서 단일 파일 예제로 아래 �
 
 예 (실제로 확인한 동작): 빈 배열의 평균을 구하는 예제에서 두 방법 모두 `xs.length = 0`, `total = 0`이 출력돼 "빈 배열이 들어왔다"는 가설을 값으로 확인했다.
 
+**패키지가 있는 클래스**는 클래스 이름을 전체 이름으로 쓴다: `stop at com.demo.Calc:6`, 실행은 `jdb -classpath out com.demo.Main`.
+
+**스레드**: 다른 스레드에서 중단점이 걸리면 프롬프트가 `worker-1[1]`처럼 그 스레드 이름으로 바뀌고 `locals`, `where`는 그 스레드 기준으로 나온다. 어느 스레드인지 모르겠으면 `threads` 로 `(at breakpoint)` 표시를 찾는다. 같은 시험에서 워커 스레드의 예외도 `catch uncaught` 로 잡혀 `a = 10`, `b = 0` 을 읽었다.
+
 ## 2순위: 로그 줄 삽입
 ```
 node probe.js add <파일>.java <줄> 'System.out.println("DBG " + <식>);' --root <루트>
@@ -39,6 +44,6 @@ node probe.js restore --root <루트>
 출력에서 `DBG` 줄을 읽는다. 끝나면 반드시 `restore` 후 `status`가 `clean`인지 확인한다. 줄을 넣은 뒤에는 줄 번호가 하나씩 밀리므로, 스택트레이스의 줄 번호를 원본과 비교할 때 주의한다.
 
 ## 주의
-- Maven·Gradle 프로젝트는 빌드 명령(`mvn -q compile`, `gradle classes`)으로 클래스 폴더를 만든 뒤 `-classpath`에 주는 방식이 될 것이다. **이 부분은 아직 검증하지 못했다.**
+- Maven·Gradle 프로젝트는 빌드 명령(`mvn -q compile`, `gradle classes`)으로 클래스 폴더를 만든 뒤 `-classpath`에 주는 방식이 될 것이다. **이 부분은 아직 검증하지 못했다.** 기본 클래스 폴더는 Maven `target/classes`, Gradle `build/classes/java/main` 이지만 이 PC에서는 확인하지 못했다. 디버그 정보(`-g`)가 켜져 있는지도 빌드 설정에서 확인해야 한다.
 - 출력 형식이 JDK 버전마다 달라서, 값을 읽을 때 출력 원문을 사건 파일에 그대로 남긴다.
 - 동작이 기대와 다르면 추측해서 판정하지 말고 `불충분`으로 기록한다.
